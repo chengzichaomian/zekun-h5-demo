@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>蓝牙</title>
+    <script defer>
+        // 使用匿名函数实现变量隔离
+        var bluetoothModuleName = 'bluetooth-module';
+
+        // 包裹api回调, 自动更新布局
+        function updateBluetoothApiResultCard(apiName, res, success) {
+            const resultCard = document.querySelector(`sl-card.${bluetoothModuleName}`);
+            resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+            resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+            resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+        }
+
+        (() => {
+            // TODO： 不同api，需要各自修改
+            const moduleName = bluetoothModuleName;
+            // 初始化hook模块
+            window.initApiHookModule(moduleName);
+
+            // 监听api的回调，更新结果到视图
+            const apiList = ['openBluetoothAdapter',
+                'closeBluetoothAdapter',
+                'startBluetoothDevicesDiscovery',
+                'stopBluetoothDevicesDiscovery',
+                'onBluetoothDeviceFound',
+                'createBLEConnection',
+                'closeBLEConnection',
+                'getBLEDeviceServices',
+                'getBLEDeviceCharacteristics',
+                'writeBLECharacteristicValue']
+            for (const apiName of apiList) {
+                window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+                    console.log(`api执行成功: ${apiName}`, res)
+                    updateBluetoothApiResultCard(apiName, res, true);
+                })
+                window.apiFailHookMap[moduleName].on(apiName, (res) => {
+                    console.log(`api执行失败: ${apiName}`, res)
+                    updateBluetoothApiResultCard(apiName, res, false);
+                })
+            }
+        })();
+    </script>
+    <script>
+        function openBluetoothAdapter() {
+            ma.openBluetoothAdapter();
+        }
+        function closeBluetoothAdapter() {
+            ma.closeBluetoothAdapter();
+        }
+        function closeBluetoothAdapter() {
+            ma.closeBluetoothAdapter();
+        }
+        function startBluetoothDevicesDiscovery() {
+            ma.startBluetoothDevicesDiscovery({
+                services: undefined
+            });
+        }
+        function stopBluetoothDevicesDiscovery() {
+            ma.stopBluetoothDevicesDiscovery();
+        }
+        function closeBLEConnection() {
+            ma.closeBLEConnection();
+        }
+    </script>
+    <script>
+        var bluetoothDevices = [];
+        function updateBluetoothDevices(devices = []) {
+            const bluetoothDevicesIds = bluetoothDevices.map((device) => device.deviceId);
+            let namedDevices = devices.filter((device) => device.name || device.localName); // 具名设备
+            namedDevices = namedDevices.filter((device) => !bluetoothDevicesIds.includes(device.deviceId)); // 新设备
+            // 排除不具名的或已有的数据
+            if (!namedDevices.length) {
+                return;
+            }
+            bluetoothDevices = [...bluetoothDevices, ...namedDevices]; // 记录数据
+            // 新增为下拉列表的可选项
+            for (const device of namedDevices) {
+                appendNewOption(['sl-select.device-ids'], {
+                    value: device.deviceId,
+                    label: device.name ?? device.localName,
+                })
+            }
+        }
+        function onBluetoothDeviceFound() {
+            const apiName = 'onBluetoothDeviceFound';
+            ma.onBluetoothDeviceFound((res) => {
+                console.log('onBluetoothDeviceFound 监听已触发', res);
+                updateBluetoothDevices(res.devices);
+                updateBluetoothApiResultCard(apiName, res, true);
+            });
+        }
+        function offBluetoothDeviceFound() {
+            ma.offBluetoothDeviceFound();
+        }
+    </script>
+    <script>
+        function createBLEConnection() {
+            const formData = serializeFormBySelector(`form.${bluetoothModuleName}`);
+            console.log({ formData });
+            const { deviceId } = serializeFormBySelector(`form.${bluetoothModuleName}`); // 获取表格数据
+            ma.createBLEConnection({
+                deviceId
+            });
+        }
+        function getBLEDeviceServices() {
+            const { deviceId } = serializeFormBySelector(`form.${bluetoothModuleName}`); // 获取表格数据
+            ma.getBLEDeviceServices({
+                deviceId,
+                success: (res) => {
+                    const { services } = res;
+                    for (const service of services) {
+                        appendNewOption(['sl-select.serviceIds'], {
+                            value: service.uuid,
+                            label: `${service.isPrimary ? '主服务: ' : '非主服务: '}${service.uuid}`,
+                        })
+                    }
+                }
+            });
+        }
+        function getBLEDeviceCharacteristics() {
+            const { deviceId, serviceId } = serializeFormBySelector(`form.${bluetoothModuleName}`); // 获取表格数据
+            ma.getBLEDeviceCharacteristics({
+                deviceId,
+                serviceId,
+                success: (res) => {
+                    const { characteristics } = res;
+                    for (const item of characteristics) {
+                        let label = '';
+                        item.properties.read && (label += '可读');
+                        item.properties.write && (label += '可写');
+                        label = `${item.uuid}: ${label}`;
+                        appendNewOption(['sl-select.characteristicIds'], {
+                            value: item.uuid,
+                            label: label,
+                        })
+                    }
+                }
+            });
+        }
+        function writeBLECharacteristicValue() {
+            const { deviceId, serviceId, characteristicId, strValue } = serializeFormBySelector(`form.${bluetoothModuleName}`); // 获取表格数据
+            const value = new TextEncoder().encode(strValue).buffer; // 将字符串转为buffer
+            ma.writeBLECharacteristicValue({
+                deviceId,
+                serviceId,
+                characteristicId,
+                value
+            });
+        }
+
+    </script>
+</head>
+
+<body>
+    <!-- TODO: 不同api，需要各自修改 -->
+    <form class="bluetooth-module">
+        <!-- <sl-button size="small" variant="success" onclick="getNetworkType()">getNetworkType</sl-button> -->
+        <sl-card class="bluetooth-module" style="
+          --padding: var(--sl-spacing-small);
+          --border-color: var(--sl-color-neutral-300);
+          font-size: var(--sl-font-size-x-small);
+        ">
+            <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+            <content>回调数据</content>
+            <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+                最后执行时间
+            </footer>
+        </sl-card>
+
+        <div class="flex wrap gap-x8 gap-y12">
+            <sl-button size="small" variant="success" onclick="openBluetoothAdapter()">openBluetoothAdapter</sl-button>
+            <sl-button size="small" variant="danger" onclick="closeBluetoothAdapter()">closeBluetoothAdapter</sl-button>
+            <sl-button size="small" variant="success"
+                onclick="startBluetoothDevicesDiscovery()">startBluetoothDevicesDiscovery</sl-button>
+            <sl-button size="small" variant="danger"
+                onclick="stopBluetoothDevicesDiscovery()">stopBluetoothDevicesDiscovery</sl-button>
+
+            <sl-button size="small" variant="primary"
+                onclick="onBluetoothDeviceFound()">onBluetoothDeviceFound</sl-button>
+            <sl-button size="small" variant="danger"
+                onclick="offBluetoothDeviceFound()">offBluetoothDeviceFound</sl-button>
+        </div>
+
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;"></sl-divider>
+
+        <div class="flex wrap gap-x8 gap-y12">
+            <sl-select name="deviceId" class="device-ids" placeholder="可连接 / 可获取服务的设备列表">
+                <sl-option value="TEST_DEVICE_ID">占位的设备名</sl-option>
+            </sl-select>
+            <sl-button class="grow" size="medium" variant="primary"
+                onclick="createBLEConnection()">createBLEConnection</sl-button>
+            <sl-button class="grow" size="medium" variant="danger"
+                onclick="closeBLEConnection()">closeBLEConnection</sl-button>
+        </div>
+
+        <div class="flex wrap gap-x8 gap-y12">
+            <sl-button class="grow" size="medium" variant="primary"
+                onclick="getBLEDeviceServices()">getBLEDeviceServices</sl-button>
+        </div>
+
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;"></sl-divider>
+
+        <div class="flex wrap gap-x8 gap-y12">
+            <sl-select name="serviceId" class="serviceIds" placeholder="可获取特征的服务列表">
+                <sl-option value="TEST_SERVICE_ID">占位的服务名</sl-option>
+            </sl-select>
+            <sl-button class="grow" size="medium" variant="primary"
+                onclick="getBLEDeviceCharacteristics()">getBLEDeviceCharacteristics</sl-button>
+        </div>
+
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;"></sl-divider>
+
+
+        <div class="flex wrap gap-x8 gap-y12">
+            <sl-input name="strValue" placeholder="待写入的字符串数据"></sl-input>
+            <sl-select name="characteristicId" class="characteristicIds" placeholder="可写入的特征列表">
+                <sl-option value="TEST_CHARACTERISTIC_ID_ID">占位的特征名</sl-option>
+            </sl-select>
+            <sl-button class="grow" size="medium" variant="primary"
+                onclick="writeBLECharacteristicValue()">writeBLECharacteristicValue</sl-button>
+        </div>
+    </form>
+</body>
+
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>仅dsl</title>
+  <script defer>
+    // 使用匿名函数实现变量隔离
+    (() => {
+      // TODO： 不同api，需要各自修改
+      const moduleName = 'dsl-module';
+      // 初始化hook模块
+      window.initApiHookModule(moduleName);
+
+      // 包裹api回调, 自动更新布局
+      function updateApiResultCard(apiName, res, success) {
+        const resultCard = document.querySelector(`sl-card.${moduleName}`);
+        resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+        resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+        resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+      }
+            
+      // 监听api的回调，更新结果到视图
+      const apiList = ['getLocation','getSystemInfoSync','navigateTo','swithTab','navigateBack','relauch','redirectTo','getSystemSetting','setClipboardData','getClipboardData','arraybuffertobase64','base64ToArrayBuffer','getSetting','authorize_cam']
+      for (const apiName of apiList) {
+        window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行成功: ${apiName}`, res)
+          updateApiResultCard(apiName, res, true);
+        })
+        window.apiFailHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行失败: ${apiName}`, res)
+          updateApiResultCard(apiName, res, false);
+        })
+      }
+    })();
+  </script>
+  <script>
+   
+   function getLocation() {
+    ma.getLocation({
+      success: function(res) {
+        console.log(res);
+      },
+      fail: function(err) {
+        console.log(err)
+      }
+    })
+  }
+  function getSystemInfoSync() {
+    const res = ma.getSystemInfoSync();
+    console.log(res);
+    console.log(res.model);
+    console.log(res.pixelRatio);
+    console.log(res.windowWidth);
+    console.log(res.windowHeight);
+    console.log(res.language);
+  }
+
+  function navigateTo1() {
+    var data = { motto: '我在webview里绝对路径' };
+    ma.miniProgram.navigateTo({
+      url: '/pages/test1/index?data=' + JSON.stringify(data),
+      success: function(res) {
+      },
+      fail: function(err) {
+      },
+      complete: function(res) {
+      }
+    });
+  }
+
+  function navigateTo2() {
+    var data = { motto: '我在webview里相对路径' };
+    ma.miniProgram.navigateTo({
+      url: '../test1/index?data=' + JSON.stringify(data),
+      success: function(res) {
+      },
+      fail: function(err) {
+      },
+      complete: function(res) {
+      }
+    });
+  }
+
+  function swithTab() {
+    ma.miniProgram.switchTab({
+      url: '/pages/demo1/index',
+      success() {
+        console.log('switchTab success');
+      },
+      fail(res) {
+        console.log('switchTab fail');
+        console.log(res);
+      },
+      complete(res) {
+        console.log('switchTab complete');
+        console.log(res);
+      },
+    });
+  }
+
+  function navigateBack() {
+    console.log(window.__ma_environment);
+    ma.miniProgram.navigateBack({
+      success: function(res) {
+      },
+      fail: function(err) {
+      },
+      complete: function(res) {
+      }
+    });
+  }
+
+  function relauch() {
+    ma.miniProgram.reLaunch({
+      url: '/pages/logs/index',
+      success() {
+      },
+      fail(err) {
+      },
+      complete(res) {
+      }
+    });
+  }
+  
+  function redirectTo() {
+    ma.miniProgram.redirectTo({
+      url: '/pages/logs/index',
+      success() {
+        console.log('redirectTo success');
+      },
+      fail(res) {
+        console.log('redirectTo fail');
+        console.log(res);
+      },
+      complete(res) {
+        console.log('redirectTo complete');
+        console.log(res);
+      },
+    });
+  }
+
+  function getSystemSetting() {
+    const res = ma.getSystemSetting();
+    console.log(res);
+  }
+
+  function setClipboardData() {
+    ma.setClipboardData({
+      data: 'edit and copy me'
+    });
+  }
+
+  function getClipboardData() {
+    ma.getClipboardData({
+    });
+  }
+
+  function arraybuffertobase64() {
+    const buffer = new ArrayBuffer(12);
+    const view = new Uint8Array(buffer);
+    const str = 'Hello World!';
+    for (let i = 0; i < str.length; i++) {
+      view[i] = str.charCodeAt(i);
+    }
+    const res = ma.arrayBufferToBase64(view);
+    console.log('arraybuffertobase64', res);
+  }
+
+  function base64ToArrayBuffer() {
+    const base64String = 'SGVsbG8gV29ybGQhCg==';
+    const buffer = ma.base64ToArrayBuffer(base64String);
+    const base64Result = ma.arrayBufferToBase64(buffer);
+    console.log('base64String', base64String);
+    console.log('base64Result', base64Result);
+  }
+
+  function authorize_cam() {
+    ma.callNativeAPI('authorize', {scope: 'scope.camera' }, (res) => {
+      console.log('申请相机权限',res);
+    });
+  }
+
+  function authorize_pho() {
+    ma.callNativeAPI('authorize', { scope: 'scope.photosAlbums' }, (res) => {
+      console.log('申请相册权限',res);
+    });
+  }
+
+  function authorize_loc() {
+    ma.callNativeAPI('authorize', { scope: 'scope.location' }, (res) => {
+      console.log('申请位置权限',res);
+    });
+  }
+
+  function getSetting() {
+    ma.callNativeAPI('getSetting', {}, (res) => {
+      console.log('获取权限设置为',res);
+    });
+  }
+  </script>
+</head>
+
+<body>
+  <!-- TODO: 不同api，需要各自修改 -->
+  <form class="dsl-module">
+    <sl-card class="dsl-module" style="
+          --padding: var(--sl-spacing-small);
+          --border-color: var(--sl-color-neutral-300);
+          font-size: var(--sl-font-size-x-small);
+        ">
+      <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+      <content>回调数据</content>
+      <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+        最后执行时间
+      </footer>
+    </sl-card>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="getLocation()">getLocation</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="getSystemInfoSync()">getSystemInfoSync</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="navigateTo1()">navigateTo绝对</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="navigateTo2()">navigateTo相对</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="switchTab()">switchTab</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="navigateBack()">navigateBack</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="reLaunch()">reLaunch</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="redirectTo()">redirectTo</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="getSystemSetting()">getSystemSetting</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="primary" onclick="setClipboardData()">setClipboardData</sl-button>
+      <sl-button size="small" variant="primary" onclick="getClipboardData()">getClipboardData</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="arraybuffertobase64()">arraybuffertobase64</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="base64ToArrayBuffer()">base64ToArrayBuffer</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="authorize_cam()">authorize_cam</sl-button>
+      <sl-button size="small" variant="success" onclick="authorize_pho()">authorize_pho</sl-button>
+      <sl-button size="small" variant="success" onclick="authorize_loc()">authorize_loc</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="getSetting()">getSetting</sl-button>
+    </div>
+  </div>
+   
+  </form>
+</body>
+
+</html>

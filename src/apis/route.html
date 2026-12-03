@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+
+
+
+  <title>路由</title>
+  <script defer>
+    // 使用匿名函数实现变量隔离
+    (() => {
+      // TODO： 不同api，需要各自修改
+      const moduleName = 'route-module';
+      // 初始化hook模块
+      window.initApiHookModule(moduleName);
+
+      // 包裹api回调, 自动更新布局
+      function updateApiResultCard(apiName, res, success) {
+        const resultCard = document.querySelector(`sl-card.${moduleName}`);
+        resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+        resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+        resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+      }
+
+      // 监听api的回调，更新结果到视图
+      const apiList = ['getEnv', 'getsmallappinfo',
+        'openDocument', 'getStorage', 'setStorage', 'removeStorage', 'clearStorage']
+      for (const apiName of apiList) {
+        window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行成功: ${apiName}`, res)
+          updateApiResultCard(apiName, res, true);
+        })
+        window.apiFailHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行失败: ${apiName}`, res)
+          updateApiResultCard(apiName, res, false);
+        })
+      }
+    })();
+
+  </script>
+  <script>
+    function getEnv() {
+      ma.miniProgram.getEnv((res) => {
+        console.log(JSON.stringify(res));
+      });
+    }
+    function close1() {
+      ma.miniProgram.close();
+    }
+    function getsmallappinfo() {
+      ma.getsmallappinfo().then((res) => {
+        console.log('getsmallappinfo', res);
+      });
+    }
+    function openDocumentdoc() {
+      ma.openDocument({
+        filePath: '"C:\Users\l30059228\Downloads\Git命令使用.docx"',
+      });
+    }
+    function openDocumentppt() {
+      ma.openDocument({
+        filePath: '.\..\l30059228\Downloads\Android基础组件之Activity.ppt',
+      });
+    }
+    function openDocumentxlsx() {
+      ma.openDocument({
+        filePath: 'https://cdn.example.com/jssdk/calc/我要测试word.docx',
+      });
+    }
+    //读取数据
+    function getStorage() {
+      ma.getStorage({
+        key: 'storageKey',
+      });
+    }
+    function setStorage() {
+      ma.setStorage({
+        key: 'storageKey',
+        data: 'storageValue',
+      });
+    }
+    function removeStorage() {
+      ma.removeStorage({
+        key: 'storageKey',
+      });
+    }
+    function clearStorage() {
+      ma.clearStorage({
+      });
+    }
+
+  </script>
+
+</head>
+
+
+<body>
+  <!-- TODO: 不同api，需要各自修改 -->
+  <form class="route-module">
+    <sl-card class="route-module" style="
+            --padding: var(--sl-spacing-small);
+            --border-color: var(--sl-color-neutral-300);
+            font-size: var(--sl-font-size-x-small);
+          ">
+      <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+      <content>回调数据</content>
+      <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+        最后执行时间
+      </footer>
+    </sl-card>
+
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="getEnv()">getEnv</sl-button>
+
+
+
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="danger" onclick="close1()">close</sl-button>
+
+
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="getsmallappinfo()">getsmallappinfo</sl-button>
+    </div>
+    <div class="flex wrap gap-x10 gap-y10">
+      <sl-button size="small" variant="primary" onclick="openDocumentdoc()">openDocumentdoc</sl-button>
+      <sl-button size="small" variant="primary" onclick="openDocumentppt()">openDocumentppt</sl-button>
+      <sl-button size="small" variant="primary" onclick="openDocumentxlsx()">openDocumentxlsx</sl-button>
+    </div>
+    </div>
+    <div class="flex wrap gap-x10 gap-y10">
+      <sl-button size="small" variant="primary" onclick="getStorage()">getStorage</sl-button>
+      <sl-button size="small" variant="primary" onclick="setStorage()">setStorage</sl-button>
+      <sl-button size="small" variant="primary" onclick="removeStorage()">removeStorage</sl-button>
+      <sl-button size="small" variant="primary" onclick="clearStorage()">clearStorage</sl-button>
+    </div>
+  </form>
+</body>
+
+</html>

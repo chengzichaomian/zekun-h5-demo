@@ -1,0 +1,70 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-small);
+}
+
+form sl-select,
+sl-input {
+  width: 100%;
+}
+
+html, body, iframe {
+  width: 100%;
+  height: 100%;
+}
+
+
+iframe {
+  border-width: 0px;
+  box-sizing: border-box;
+}
+
+body {
+  box-sizing: border-box;
+  margin: 0px;
+  padding: 0px 8px;
+}
+
+.label-on-left {
+  --label-width: 3.75rem;
+  --gap-width: 1rem;
+}
+
+.label-on-left+.label-on-left {
+  margin-top: var(--sl-spacing-medium);
+}
+
+.label-on-left::part(form-control) {
+  display: grid;
+  grid: auto / var(--label-width) 1fr;
+  gap: var(--sl-spacing-3x-small) var(--gap-width);
+  align-items: center;
+}
+
+.label-on-left::part(form-control-label) {
+  text-align: right;
+}
+
+.label-on-left::part(form-control-help-text) {
+  grid-column-start: 2;
+}
+
+
+/* tab group 样式 */
+sl-tab-group.full {
+  height: 100%;
+}
+sl-tab-panel.full {
+  height: calc(100vh - 52px);
+  --tab-panel-height: 100%;
+}
+
+/* tab group 样式 */
+
+
+/* 分割线标题样式 */
+.divider-title {
+  font-weight: bold;
+}
+/* 分割线标题样式 */

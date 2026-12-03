@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>网络</title>
+  <script defer>
+    // 使用匿名函数实现变量隔离
+    (() => {
+      // TODO： 不同api，需要各自修改
+      const moduleName = 'network-module';
+      // 初始化hook模块
+      window.initApiHookModule(moduleName);
+
+      // 包裹api回调, 自动更新布局
+      function updateApiResultCard(apiName, res, success) {
+        const resultCard = document.querySelector(`sl-card.${moduleName}`);
+        resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+        resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+        resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+      }
+
+      // 监听api的回调，更新结果到视图
+      const apiList = ['getNetworkType','scanCode', 'chooseVideo', 'callNativeAPI','request', 'uploadFile', 'downloadFile', 'reportLog', 
+        'reportPerformance', 'submitReport', 'isOnlie']
+      for (const apiName of apiList) {
+        window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行成功: ${apiName}`, res)
+          updateApiResultCard(apiName, res, true);
+        })
+        window.apiFailHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行失败: ${apiName}`, res)
+          updateApiResultCard(apiName, res, false);
+        })
+      }
+    })();
+
+
+  </script>
+  <script>
+    function getNetworkType() {
+
+      ma.getNetworkType({
+        success: (res) => {
+          console.log('getNetworkType success');
+          console.log(res);
+        },
+        fail(res) {
+          console.log('getNetworkType fail');
+          console.log(res);
+        },
+        complete(res) {
+          console.log('getNetworkType complete');
+          console.log(res);
+        },
+      });
+    }
+  </script>
+  <script>
+    function scanCode() {
+      ma.scanCode({
+        onlyFromCamera: true,
+        scanType: ['barCode', 'qrCode', 'datamatrix', 'pdf417'],
+      });
+    }
+  </script>
+  <script>
+    function callNativeAPITest() {
+      const current = 'http://c.hiphotos.baidu.com/image/pic/item/30adcbef76094b36de8a2fe5a1cc7cd98d109d99.jpg';
+      const list = [
+        'http://e.hiphotos.baidu.com/image/pic/item/a1ec08fa513d2697e542494057fbb2fb4316d81e.jpg',
+        'http://c.hiphotos.baidu.com/image/pic/item/30adcbef76094b36de8a2fe5a1cc7cd98d109d99.jpg',
+        'http://www.baidu.com/img/bdlogo.png',
+        'http://rongcloud-web.qiniudn.com/docs_demo_rongcloud_logo.png',
+      ];
+      ma.callNativeAPI('setNavigationBarTitle', { title: 'test2' }, (res) => {
+        console.log('callNativeAPI success');
+        console.log(res);
+      });
+    }
+  </script>
+  <script>
+    function chooseVideo() {
+      ma.chooseVideo({ // 假设这里的ma是某个框架提供的API对象
+        sourceType: ['album', 'camera'],
+        success(res) {
+          console.log(res.tempFilePath)
+          const videoElement = document.getElementById('myVideo');
+          videoElement.src = res.tempFilePath;
+          videoElement.type = "video/mp4"; // 根据实际文件类型设置
+        }
+      });
+    }
+    </script>
+  <script>
+    function request() {
+      ma.request({
+        url: 'http://example/testUrl',
+        timeout: 5000,
+        dataType: 'JSON',
+        header: {
+          'content-type': 'application/json',
+        },
+        data: {},
+        method: 'GET',
+        success: function (res) {
+          console.log(res);
+          console.log('request success');
+        },
+
+        fail: function (err) {
+          console.log('request fail', err.errMsg);
+        },
+      });
+    }
+    function uploadFile1() {
+      ma.chooseImage({
+        success(res) {
+          const tempFilePaths = res.tempFilePaths;
+          ma.uploadFile({
+            url: '',
+            filePath: tempFilePaths[0],
+            name: '',
+            success(res) {
+              console.log('uploadFile success', res);
+            },
+            fail(res) {
+              console.log('uploadFile fail', res);
+            },
+          });
+        },
+      });
+    }
+    function downloadFile1() {
+      let server =
+          'http://files.example.com/sample.zip';
+        ma.downloadFile({
+          url: server,
+          timeout: 5000,
+          success(res) {
+            console.log('downloadFile success', res);
+          },
+          fail(err) {
+            console.log('downloadFile fail', err);
+          },
+          complete(res) {
+            console.log('complete', res);
+          },
+        });
+      }
+    </script>
+    <script>
+    function reportLog() {
+      ma.reportLog({
+        level: 'info',
+        log: 'errMsg'
+      });
+    }
+    </script>
+    <script>
+      
+    function reportPerformance() {
+      ma.reportPerformance({
+        reportEvent: 'Ma9073002',
+        reportParams: 
+          {
+            miniAppId: "123",  // 上传小程序id
+            miniAppversion: 456, // 上传小程序版本信息
+            requestDuration: 456,  // 网络请求耗时时长，单位毫秒
+            requestTime: "123",  // 网络请求结束时间
+            eventTime:456,   // 性能日志生成时间
+            requestType: 789,  // 网络请求类型（request/upload/download）
+            requestPage:231,   // 调用网络接口的页面（由runtime层传递）
+            requestUrl:345,  // 网络请求接口
+            requestResultCode: 234,  // 网络请求结果
+            requestResultDesc:234,  // 网络请求错误信息
+          }
+      });
+    }
+    function submitReport1() {
+      ma.submitReport(
+      );
+    }
+    function isOnline() {
+      const isOnline = ma.isOnline();
+      console.log(isOnline ? 'online' : 'offline')
+    }
+
+  </script>
+</head>
+
+
+<body>
+  <!-- TODO: 不同api，需要各自修改 -->
+  <form class="network-module">
+    <sl-card class="network-module" style="
+            --padding: var(--sl-spacing-small);
+            --border-color: var(--sl-color-neutral-300);
+            font-size: var(--sl-font-size-x-small);
+          ">
+      <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+      <content>回调数据</content>
+      <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+        最后执行时间
+      </footer>
+    </sl-card>
+
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="getNetworkType()">getNetworkType</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="scanCode()">scanCode</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="callNativeAPITest()">callNativeAPI</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="request()">request</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="primary" onclick="uploadFile1()">uploadFile</sl-button>
+      <sl-button size="small" variant="primary" onclick="downloadFile1()">downloadFile</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="reportLog()">reportLog</sl-button>
+      <sl-button size="small" variant="success" onclick="reportPerformance()">reportPerformance</sl-button>
+      <sl-button size="small" variant="success" onclick="submitReport1()">submitReport</sl-button>
+    </div>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="isOnline()">isOnlie</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="chooseVideo()">chooseVideo</sl-button>
+    </div>
+    <!-- 使用video嵌入本地视频 -->
+    <div class="flex wrap gap-x8 gap-y12" style="width: 320px;height: 220px;">
+      <video id="myVideo" controls autoplay width="320px" height="220px"></video>
+    </div>
+
+  </form>
+</body>
+
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"/>
+    <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+    <meta name="description" content="该页面请勿直接引用，请复制模板后请检查并清空所有的Todo注释，正确调用对应的api">
+    <title>新页面的基础模板</title>
+    <script defer>
+      // 使用匿名函数实现变量隔离
+      // 在当前html文件内，统一修改变量名及字段，需要注意form元素的class要同步修改
+      var mediaModuleName = 'media-module';
+
+
+      // 包裹api回调, 自动更新布局，在界面上回显成功失败的回调数据
+      function updateMediaApiResultCard(apiName, res, success) {
+        const resultCard = document.querySelector(`sl-card.${mediaModuleName}`);
+        resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+        resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+        resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+      }
+
+      (() => {
+        // 不同api，需要各自修改
+        const moduleName = mediaModuleName;
+        // 初始化hook模块
+        window.initApiHookModule(moduleName);
+
+        // 监听api的回调，更新结果到视图
+        // 需要更新apiList为当前页面需要监听的api名称列表，被监听的api才会自动做回调消息的展示处理
+        const apiList = ['chooseImage', 'previewImage', 'chooseVideo']
+        for (const apiName of apiList) {
+          window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+            console.log(`api执行成功: ${apiName}`, res)
+            updateMediaApiResultCard(apiName, res, true);
+          })
+          window.apiFailHookMap[moduleName].on(apiName, (res) => {
+            console.log(`api执行失败: ${apiName}`, res)
+            updateMediaApiResultCard(apiName, res, false);
+          })
+        }
+      })();
+    </script>
+    <script>
+      /**
+       * 非特殊情况，调用api时，无需传递success、fail回调
+       * apiSuccessHookMap、apiFailHookMap会在监听钩子中
+       * 自动接收回调数据并调用updateMediaApiResultCard显示在当前页的结果卡片中
+       */
+      function chooseImage() {
+        ma.chooseImage({});
+      }
+
+      function previewImage() {
+        const current = 'http://c.hiphotos.baidu.com/image/pic/item/30adcbef76094b36de8a2fe5a1cc7cd98d109d99.jpg';
+        const list = [
+          'http://e.hiphotos.baidu.com/image/pic/item/a1ec08fa513d2697e542494057fbb2fb4316d81e.jpg',
+          'http://c.hiphotos.baidu.com/image/pic/item/30adcbef76094b36de8a2fe5a1cc7cd98d109d99.jpg',
+          'http://www.baidu.com/img/bdlogo.png',
+          'http://rongcloud-web.qiniudn.com/docs_demo_rongcloud_logo.png',
+        ];
+        ma.previewImage({
+          current,
+          urls: list,
+        });
+      }
+
+      function chooseVideo() {
+        const formData = serializeFormBySelector(`form.${mediaModuleName}`);
+        let { sourceType, camera } = formData;
+        const params = {}
+        // 空值不传递
+        if (camera) {
+          params.camera = camera;
+        }
+        if (sourceType) {
+          params.sourceType = Array.isArray(sourceType) ? sourceType : [sourceType];
+        }
+        console.log('api参数', params);
+        ma.chooseVideo({
+          ...params
+        });
+      }
+    </script>
+</head>
+
+<body>
+<!-- TODO: 不同api，需要各自修改，需与script中保持一致 -->
+<form class="media-module">
+    <div class="flex gap-x8">
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+        <span class="divider-title shrink-0">执行结果</span>
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+    </div>
+
+    <!--  用于回显成功/失败回调的数据，如无必要请勿改动  -->
+    <sl-card class="media-module" style="
+          --padding: var(--sl-spacing-small);
+          --border-color: var(--sl-color-neutral-300);
+          font-size: var(--sl-font-size-x-small);
+        ">
+        <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+        <content>回调数据</content>
+        <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+            最后执行时间
+        </footer>
+    </sl-card>
+
+    <div class="flex gap-x8">
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+        <span class="divider-title shrink-0">图片</span>
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+    </div>
+
+    <!--  调用API的功能按钮，script中修改函数名、新增函数后，这里需要同步处理  -->
+    <sl-button class="grow" size="medium" variant="primary"
+               onclick="chooseImage()">chooseImage
+    </sl-button>
+    <sl-button class="grow" size="medium" variant="primary"
+               onclick="previewImage()">previewImage
+    </sl-button>
+
+    <div class="flex gap-x8">
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+        <span class="divider-title shrink-0">视频</span>
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+    </div>
+
+    <!--  表单项，用于动态录入api的参数字段，方便调测，可根据api需要自行增加或删除  -->
+    <div class="flex wrap gap-x8 gap-y12">
+        <sl-select name="sourceType" placeholder="视频来源" multiple clearable>
+            <sl-option value="camera">拍摄</sl-option>
+            <sl-option value="album">相册</sl-option>
+            <sl-option value="whatever">非法值 whatever</sl-option>
+        </sl-select>
+        <sl-select name="camera" placeholder="摄像头" clearable>
+            <sl-option value="front">前置</sl-option>
+            <sl-option value="back">后置</sl-option>
+            <sl-option value="whatever">非法值 whatever</sl-option>
+        </sl-select>
+    </div>
+
+    <!--  调用API的功能按钮，script中修改函数名、新增函数后，这里需要同步处理  -->
+    <sl-button class="grow" size="medium" variant="primary"
+               onclick="chooseVideo()">chooseVideo
+    </sl-button>
+</form>
+</body>
+
+</html>

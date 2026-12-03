@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>JSSDK 接口示例</title>
+
+    <!-- Shoelace Web Component 组件库（主题与运行时） -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.0/cdn/themes/light.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.0/cdn/shoelace.js"></script>
+
+    <!-- 依赖库：jQuery 用于模块加载，vConsole 用于移动端日志 -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vconsole@3.15.1/dist/vconsole.min.js"></script>
+
+    <link rel="stylesheet" href="./src/css/base.css" />
+    <link rel="stylesheet" href="./src/css/global.css" />
+
+    <script>
+      // 移动端调试面板；临时关闭改为 false
+      new VConsole();
+    </script>
+
+    <!-- JSSDK 运行时：宿主在 WebView 中注入全局 ma 对象。
+         下方地址为占位，接入方需替换为实际分发的 JSSDK 地址。
+         本地调试新 API 时，可改用自建的 ./src/common/js-sdk.min.js（勿提交）。 -->
+    <script src="https://cdn.example.com/jssdk/dist/js-sdk.min.js"></script>
+
+    <!-- API 回调代理：包装 ma.* 的 success/fail，统一回显到各模块的结果卡片 -->
+    <script src="./src/common/event-bus.js"></script>
+
+    <script src="./src/utils/shoelace-helper.js"></script>
+
+    <script defer>
+      // 遍历 zekun-api-page 节点，按 data-src 加载子模块页面
+      $(document).ready(function () {
+        $('zekun-api-page').each(function (index, element) {
+          $(this).load($(this).data('src'));
+        });
+      });
+    </script>
+  </head>
+
+  <body>
+    <sl-tab-group class="full">
+      <!-- Tab 导航：panel 名必须与下方 sl-tab-panel 的 name 一致 -->
+      <sl-tab slot="nav" panel="dsl" active>DSL / Native</sl-tab>
+      <sl-tab slot="nav" panel="route">路由</sl-tab>
+      <sl-tab slot="nav" panel="network">网络</sl-tab>
+      <sl-tab slot="nav" panel="ui">UI</sl-tab>
+      <sl-tab slot="nav" panel="bluetooth">蓝牙</sl-tab>
+      <sl-tab slot="nav" panel="media">媒体</sl-tab>
+      <sl-tab slot="nav" panel="no-callback">无回调 API</sl-tab>
+      <sl-tab slot="nav" panel="others">其他 API</sl-tab>
+
+      <!-- Tab 内容：每个面板延迟加载一个 API 模块 -->
+      <sl-tab-panel class="full" name="dsl">
+        <zekun-api-page data-src="./src/apis/dsl.html" aria-label="DSL 与 Native 互调"></zekun-api-page>
+      </sl-tab-panel>
+      <sl-tab-panel class="full" name="route">
+        <zekun-api-page data-src="./src/apis/route.html" aria-label="路由与存储"></zekun-api-page>
+      </sl-tab-panel>
+      <sl-tab-panel class="full" name="network">
+        <zekun-api-page data-src="./src/apis/network.html" aria-label="网络"></zekun-api-page>
+      </sl-tab-panel>
+      <sl-tab-panel class="full" name="ui">
+        <zekun-api-page data-src="./src/apis/UI.html" aria-label="UI 与开放接口"></zekun-api-page>
+      </sl-tab-panel>
+      <sl-tab-panel class="full" name="bluetooth">
+        <zekun-api-page data-src="./src/apis/bluetooth.html" aria-label="蓝牙"></zekun-api-page>
+      </sl-tab-panel>
+      <sl-tab-panel class="full" name="media">
+        <zekun-api-page data-src="./src/apis/media.html" aria-label="媒体"></zekun-api-page>
+      </sl-tab-panel>
+      <sl-tab-panel class="full" name="no-callback">
+        <zekun-api-page data-src="./src/apis/no-callback-api.html" aria-label="无回调 API"></zekun-api-page>
+      </sl-tab-panel>
+      <sl-tab-panel class="full" name="others">
+        <zekun-api-page data-src="./src/apis/others.html" aria-label="其他 API"></zekun-api-page>
+      </sl-tab-panel>
+    </sl-tab-group>
+  </body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>蓝牙</title>
+  <script defer>
+    // 使用匿名函数实现变量隔离
+    (() => {
+      // TODO： 不同api，需要各自修改
+      const moduleName = 'no-callback-module';
+      // 初始化hook模块
+      window.initApiHookModule(moduleName);
+
+      // 包裹api回调, 自动更新布局
+      function updateApiResultCard(apiName, res, success) {
+        const resultCard = document.querySelector(`sl-card.${moduleName}`);
+        resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+        resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+        resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+      }
+
+      // 监听api的回调，更新结果到视图
+      const apiList = ['reportEvent','playAudio','stopAudio','navigateToMiniprogram','getBackgroundFetchData'
+      ,'getLaunchOptionsSync','getStatusBarHeight']
+      for (const apiName of apiList) {
+        window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行成功: ${apiName}`, res)
+          updateApiResultCard(apiName, res, true);
+        })
+        window.apiFailHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行失败: ${apiName}`, res)
+          updateApiResultCard(apiName, res, false);
+        })
+      }
+    })();
+  </script>
+  <script>
+    function reportEvent() {
+      let formData = serializeFormBySelector(`form.report-event`);
+      console.log("formData", formData);
+      ma.reportEvent({
+        ...formData,
+        name: '123456'
+      });
+    }
+    
+    function playAudio() {
+      ma.playAudio({ url: 'https://example/test/audio' }).then((res) => {
+        console.log('playAudio', res);
+      });
+    }
+    function stopAudio() {
+      ma.stopAudio({ url: 'https://example/test/audio' }).then((res) => {
+        console.log('stopAudio', res);
+      });
+    }
+  </script>
+  <script>
+    function navigateToMiniprogram() {
+      let appId;
+      let path;
+      ma.navigateToMiniProgram({
+        appId: '11111',
+        path : '/example/path',
+        params: 'test', //如果传入params，则必须传入path
+        success: (res) => {
+        },
+        fail: (res) => {
+        },
+        complete: (res) => {
+        },
+      });
+    }
+    function getBackgroundFetchData() {
+      ma.getBackgroundFetchData({
+        fetchType: 'pre',
+        success(res) {
+          console.log(res.data[i].fetchedData);
+          console.log(res.data[i].timeStamp);
+          console.log(res.data[i].path);
+          console.log(res.data[i].query);
+        }
+      });
+    }
+    
+    function getLaunchOptionsSync() {
+      const { serviceConfig } = ma.getLaunchOptionsSync();
+      console.log(serviceConfig)
+    }
+    function getStatusBarHeight() {
+      ma.getStatusBarHeight({
+        success(res) {
+          console.log(res.xm_string_callback_key);// 请注意与对应DSL接口出参差异
+        }, 
+        fail(err) {
+          console.log(err);
+        }, 
+        complete(res) {
+          console.log(res);
+        }
+      });
+    }
+
+    function setStorageSync() {
+      console.log(11)
+      try{
+        ma.setStorageSync(JSON.stringify({error:'err'}),111)
+      }catch (e) {
+        console.log(e);
+      }
+    }
+    
+    function getStorageSync() {
+      try {
+        const val =ma.getStorageSync(JSON.stringify({error:'err'}),111)
+        console.log('res',val)
+      }catch (e) {
+        console.log(e);
+      }  
+    } 
+
+  </script>
+</head>
+
+<body>
+  <!-- TODO: 不同api，需要各自修改 -->
+  <form class="no-callback-module">
+    <sl-card class="no-callback-module" style="
+          --padding: var(--sl-spacing-small);
+          --border-color: var(--sl-color-neutral-300);
+          font-size: var(--sl-font-size-x-small);
+        ">
+      <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+      <content>回调数据</content>
+      <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+        最后执行时间
+      </footer>
+    </sl-card>
+  </form>
+  <sl-divider style="--width: 3px;--spacing: 0.4rem;"></sl-divider>
+  <form class="report-event">
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-input name="eventId" placeholder="监控ID"></sl-input>
+      <sl-button size="small" variant="danger" onclick="reportEvent()">reportEvent</sl-button>
+      <div class="flex wrap gap-x8 gap-y12">
+       
+        <div class="flex wrap gap-x8 gap-y12">
+          <sl-button size="small" variant="success" onclick="playAudio()">playAudio</sl-button>
+          <sl-button size="small" variant="danger" onclick="stopAudio()">stopAudio</sl-button>
+          
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="navigateToMiniprogram()">navigateToMiniprogram</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="getBackgroundFetchData()">getBackgroundFetchData</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="getLaunchOptionsSync()">getLaunchOptionsSync</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+    </div>
+    <sl-button size="small" variant="success" onclick="getStatusBarHeight()">getStatusBarHeight</sl-button>
+    </div>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="setStorageSync()">setStorageSync</sl-button>
+    </div>
+    </div><div class="flex wrap gap-x8 gap-y12">
+    <sl-button size="small" variant="success" onclick="getStorageSync()">getStorageSync</sl-button>
+    </div>
+
+  </form>
+</body>
+
+</html>

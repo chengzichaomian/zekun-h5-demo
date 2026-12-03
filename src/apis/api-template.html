@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"/>
+    <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+    <meta name="description" content="该页面请勿直接引用，请复制模板后请检查并清空所有的Todo注释，正确调用对应的api">
+    <title>新页面的基础模板</title>
+    <script defer>
+      // 使用匿名函数实现变量隔离
+      // TODO: 在当前html文件内，统一修改变量名及字段，该变量名及其值，需在不同html页面中唯一，否则会干扰其他页面导致表现异常
+      var xxxxModuleName = 'xxxx-module';
+
+
+      // 包裹api回调, 自动更新布局，在界面上回显成功失败的回调数据
+      function updateBluetoothApiResultCard(apiName, res, success) {
+        const resultCard = document.querySelector(`sl-card.${xxxxModuleName}`);
+        resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+        resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+        resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+      }
+
+      (() => {
+        // TODO： 不同api，需要各自修改
+        const moduleName = xxxxModuleName;
+        // 初始化hook模块
+        window.initApiHookModule(moduleName);
+
+        // 监听api的回调，更新结果到视图
+        // TODO： 需要更新apiList为当前页面需要监听的api名称列表，被监听的api才会自动做回调消息的展示处理
+        const apiList = ['xxxApi', 'yyyApi']
+        for (const apiName of apiList) {
+          window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+            console.log(`api执行成功: ${apiName}`, res)
+            updateBluetoothApiResultCard(apiName, res, true);
+          })
+          window.apiFailHookMap[moduleName].on(apiName, (res) => {
+            console.log(`api执行失败: ${apiName}`, res)
+            updateBluetoothApiResultCard(apiName, res, false);
+          })
+        }
+      })();
+    </script>
+    <script>
+      /**
+       * 非特殊情况，调用api时，无需传递success、fail回调
+       * apiSuccessHookMap、apiFailHookMap会在监听钩子中
+       * 自动接收回调数据并调用updateBluetoothApiResultCard显示在当前页的结果卡片中
+       */
+      function xxxApi() {
+        // 需要获取页面中的表单数据时，请使用该方法
+        const formData = serializeFormBySelector(`form.${xxxxModuleName}`);
+        console.log('formData', formData);
+        // TODO： 修改为目标的api及调用实现
+        ma.xxxApi();
+      }
+    </script>
+</head>
+
+<body>
+<!-- TODO: 不同api，需要各自修改，需与script中保持一致 -->
+<form class="xxxx-module">
+    <div class="flex gap-x8">
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+        <span class="divider-title shrink-0">执行结果</span>
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+    </div>
+
+    <!--  用于回显成功/失败回调的数据，如无必要请勿改动  -->
+    <sl-card class="xxxx-module" style="
+          --padding: var(--sl-spacing-small);
+          --border-color: var(--sl-color-neutral-300);
+          font-size: var(--sl-font-size-x-small);
+        ">
+        <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+        <content>回调数据</content>
+        <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+            最后执行时间
+        </footer>
+    </sl-card>
+
+    <div class="flex gap-x8">
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+        <span class="divider-title shrink-0">分割线标题LLL</span>
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+    </div>
+
+    <!--  TODO:   -->
+    <!--  表单项，用于动态录入api的参数字段，方便调测，可根据api需要自行增加或删除  -->
+    <div class="flex wrap gap-x8 gap-y12">
+        <sl-select name="deviceId" class="device-ids" placeholder="可连接 / 可获取服务的设备列表">
+            <sl-option value="TEST_DEVICE_ID">占位的设备名</sl-option>
+        </sl-select>
+        <sl-input name="strValue" placeholder="待写入的字符串数据"></sl-input>
+        <sl-select name="characteristicId" class="characteristicIds" placeholder="可写入的特征列表">
+            <sl-option value="TEST_CHARACTERISTIC_ID_ID">占位的特征名</sl-option>
+        </sl-select>
+    </div>
+
+
+    <div class="flex gap-x8">
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+        <span class="divider-title shrink-0">分割线标题XXX</span>
+        <sl-divider style="--width: 3px;--spacing: 0.4rem;" class="w-full"></sl-divider>
+    </div>
+
+    <!--  TODO：调用API的功能按钮，script中修改函数名、新增函数后，这里需要同步处理  -->
+    <sl-button class="grow" size="medium" variant="primary"
+               onclick="xxxApi()">xxxApi
+    </sl-button>
+</form>
+</body>
+
+</html>

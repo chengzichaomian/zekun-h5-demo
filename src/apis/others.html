@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>蓝牙</title>
+  <script defer>
+    // 使用匿名函数实现变量隔离
+    (() => {
+      // TODO： 不同api，需要各自修改
+
+      const moduleName = 'other-module';
+
+      // 初始化hook模块
+      window.initApiHookModule(moduleName);
+
+      // 包裹api回调, 自动更新布局
+      function updateApiResultCard(apiName, res, success) {
+        const resultCard = document.querySelector(`sl-card.${moduleName}`);
+        resultCard.querySelector('header').innerHTML = `${apiName} ${success ? '执行成功' : '执行失败'}`;
+        resultCard.querySelector('content').innerHTML = JSON.stringify(res, null, 2);
+        resultCard.querySelector('footer').innerHTML = `最后执行时间 ${new Date().toLocaleTimeString()}`;
+      }
+      // 监听api的回调，更新结果到视图
+      const apiList = ['exitMiniProgram', 'tradePay', 'deauthorize', 'cancelAuthorize', 'reportEvent', 'reportEvent1', 'onKeyboardHeightChange', 'offKeyboardHeightChange', 'offAllKeyboardHeightChange']
+      for (const apiName of apiList) {
+        window.apiSuccessHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行成功: ${apiName}`, res)
+          updateApiResultCard(apiName, res, true);
+        })
+        window.apiFailHookMap[moduleName].on(apiName, (res) => {
+          console.log(`api执行失败: ${apiName}`, res)
+          updateApiResultCard(apiName, res, false);
+        })
+      }
+    })();
+  </script>
+  <script>
+    function exitMiniProgram() {
+      let { clearCache } = serializeFormBySelector(`form.navigate-module`);
+      clearCache = clearCache === 'on';
+      console.log('clearCache', clearCache);
+      ma.exitMiniProgram({
+        clearCache,
+        success: (res) => {
+          console.log({ res })
+        },
+        fail: (err) => {
+          console.log({ err })
+        },
+      });
+    }
+    function tradePay() {
+      let formData = serializeFormBySelector(`form.trade-pay`);
+      console.log("formData", formData);
+      ma.tradePay({
+        ...formData,
+        success: (res) => {
+          console.log({ res })
+        },
+        fail: (err) => {
+          console.log({ err })
+        },
+      });
+    }
+
+    const listener = function (res) {
+      console.log(res);
+    };
+
+    function onKeyboardHeightChange() {
+      console.log('注册监听');
+      ma.onKeyboardHeightChange(listener);
+      ma.onKeyboardHeightChange((res) =>
+      {
+        console.log('111 监听已触发', res);
+      })
+      ma.onKeyboardHeightChange((res) =>
+      {
+        console.log('222 监听已触发', res);
+      })
+    }
+
+    function offKeyboardHeightChange() {
+      ma.offKeyboardHeightChange(listener);
+    }
+
+    function offAllKeyboardHeightChange() {
+      ma.offKeyboardHeightChange();
+    }
+
+    function deauthorize() {
+      ma.deauthorize({
+        success: (res) => {
+          console.log({ res });
+          console.log(localStorage);
+        },
+        fail: (err) => {
+          console.log({ err });
+        }
+      });
+    }
+
+    function cancelAuthorize() {
+      var scopes1 = ["scope.location"];
+      ma.cancelAuthorize({
+        scopes: scopes1,
+        success: (res) => {
+          console.log({ res });
+          console.log(localStorage);
+        },
+        fail: (err) => {
+          console.log({ err });
+        }
+      });
+    }
+
+    function reportEvent() {
+      ma.reportEvent({
+        eventId: 'Ma9073002'
+      });
+    }
+
+    function reportEvent1() {
+      ma.reportEvent({
+        eventId: 'Ma9073002',
+        eventData: {
+          miniAppId: "123",  // 上传小程序id
+          miniAppversion: 456, // 上传小程序版本信息
+          requestDuration: 456.123874567,  // 网络请求耗时时长，单位毫秒
+          requestTime: "123",  // 网络请求结束时间
+          eventTime:456,   // 性能日志生成时间
+          requestType: 789,  // 网络请求类型（request/upload/download）
+          requestPage:231,   // 调用网络接口的页面（由runtime层传递）
+          requestUrl:345,  // 网络请求接口
+          requestResultCode: 234,  // 网络请求结果
+          requestResultDesc:234,  // 网络请求错误信息
+        }
+      });
+    }
+  </script>
+</head>
+
+<body>
+  <!-- TODO: 不同api，需要各自修改 -->
+
+
+  <form class="other-module">
+    <sl-card class="other-module" style="
+
+          --padding: var(--sl-spacing-small);
+          --border-color: var(--sl-color-neutral-300);
+          font-size: var(--sl-font-size-x-small);
+        ">
+      <header slot="header" style="font-weight: var(--sl-font-weight-bold)">API 执行情况</header>
+      <content>回调数据</content>
+      <footer slot="footer" style="--padding: var(--sl-spacing-x-small); font-size: var(--sl-font-size-2x-small)">
+        最后执行时间
+      </footer>
+    </sl-card>
+
+    <sl-divider style="--width: 3px;--spacing: 0.4rem;"></sl-divider>
+    <sl-switch name="clearCache" style="--width: 56px; --height: 28px; --thumb-size: 20px;">清除缓存</sl-switch>
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="danger" onclick="exitMiniProgram()">exitMiniProgram</sl-button>
+    </div>
+
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="deauthorize()">deauthorize</sl-button>
+      <sl-button size="small" variant="success" onclick="cancelAuthorize()">cancelAuthorize</sl-button>
+      <sl-button size="small" variant="success" onclick="reportEvent()">reportEvent</sl-button>
+      <sl-button size="small" variant="success" onclick="reportEvent1()">reportEvent1</sl-button>
+    </div>
+
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-button size="small" variant="success" onclick="onKeyboardHeightChange()">onKeyboardHeightChange</sl-button>
+      <sl-button size="small" variant="success" onclick="offKeyboardHeightChange()">offKeyboardHeightChange</sl-button>
+      <sl-button size="small" variant="success" onclick="offAllKeyboardHeightChange()">offAllKeyboardHeightChange</sl-button>
+    </div>
+  
+  <sl-divider style="--width: 3px;--spacing: 0.4rem;"></sl-divider>
+
+  <form class="trade-pay">
+    <div class="flex wrap gap-x8 gap-y12">
+      <sl-input name="tradeNO" placeholder="订单 ID"></sl-input>
+      <sl-input name="orderStr" placeholder="订单详情"></sl-input>
+      <sl-input name="sign" placeholder="订单详情签名"></sl-input>
+      <sl-button size="small" variant="primary" onclick="tradePay()">tradePay</sl-button>
+    </div>
+  </form>
+</body>
+
+</html>

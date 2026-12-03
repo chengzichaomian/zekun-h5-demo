@@ -1,0 +1,15 @@
+{
+  "pages": ["index.html"],
+  "entryPagePath": "index.html",
+  "page": {},
+  "global": {
+    "window": {
+      "navigationBarBackgroundColor": "#4e9023",
+      "navigationBarTitleText": "JSSDK 接口示例",
+      "backgroundTextStyle": "light",
+      "navigationBarTextStyle": "white",
+      "capsuleTheme": "light"
+    }
+  },
+  "type": "legacy"
+}

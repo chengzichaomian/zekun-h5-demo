@@ -1,0 +1,10 @@
+{
+  "name": "zekun-h5-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JSSDK H5 接口示例：在 WebView 中演示 ma.* 原生能力调用",
+  "scripts": {
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}

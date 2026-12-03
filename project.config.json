@@ -1,0 +1,7 @@
+{
+	"description": "jssdk 的 h5 示例工程",
+	"compileType": "miniprogram",
+	"appid": "jssdk_demo_20240204",
+	"projectname": "jssdk_demo",
+	"setting": { "es5": true }
+}
